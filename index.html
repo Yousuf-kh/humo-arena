@@ -169,31 +169,32 @@
               <div id="card-seat" class="text-xs font-bold text-white">16</div>
             </div>
           </div>
-          <div class="mt-2 flex items-center justify-between text-xs">
-            <span id="card-dist-pill" class="text-blue-300 font-medium">42 м до центра льда</span>
-            <button id="btn-toggle-fpv" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1 text-[11px] font-semibold text-white transition">
-              <span id="btn-fpv-label">Вид с места</span>
-            </button>
-          </div>
+          <div class="mt-2 text-[11px] text-blue-300 font-medium text-right" id="card-dist-pill">42 м до центра льда</div>
         </div>
 
-        <div class="glass rounded-2xl px-3 py-2 flex flex-col gap-1.5">
+        <div class="glass rounded-2xl px-3 py-2 flex flex-col gap-2">
+          <!-- Row 1: Seat info + Price + Details toggle -->
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0 flex items-center gap-2">
               <span id="dock-status-dot" class="h-2 w-2 shrink-0 rounded-full bg-emerald-400"></span>
               <div class="truncate">
                 <span id="seat-heading" class="text-xs sm:text-sm font-bold text-white">Блок 413 • Р7 М16</span>
-                <span id="seat-distance" class="ml-1.5 text-[11px] text-slate-400">• 42 м</span>
+                <span id="seat-distance" class="ml-1 text-[11px] text-slate-400">• 42 м</span>
               </div>
             </div>
-            <button id="btn-toggle-details" class="shrink-0 flex items-center gap-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-200 transition">
-              <span id="details-label">Детали</span>
-              <i data-lucide="chevron-up" id="details-icon" class="h-3 w-3 transition-transform"></i>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <div id="card-price" class="text-xs sm:text-sm font-extrabold text-white whitespace-nowrap">85 000 сум</div>
+              <button id="btn-toggle-details" class="flex items-center gap-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-200 transition">
+                <span id="details-label">Детали</span>
+                <i data-lucide="chevron-up" id="details-icon" class="h-3 w-3 transition-transform"></i>
+              </button>
+            </div>
           </div>
 
-          <div class="flex items-center justify-between gap-2">
+          <!-- Row 2: Always-visible arrows + View From Seat + Add to Cart -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1">
+              <div id="seat-arrows-group" class="flex items-center gap-1">
               <button id="nav-left" title="Место слева (←)" class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800/90 hover:bg-blue-600 text-white transition active:scale-95 border border-slate-700/60">
                 <i data-lucide="chevron-left" class="h-4 w-4"></i>
               </button>
@@ -206,14 +207,18 @@
               <button id="nav-right" title="Место справа (→)" class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800/90 hover:bg-blue-600 text-white transition active:scale-95 border border-slate-700/60">
                 <i data-lucide="chevron-right" class="h-4 w-4"></i>
               </button>
+              </div>
               <button id="nav-center" title="Обзор арены (Esc)" class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800/60 hover:bg-slate-700 text-slate-300 transition active:scale-95 border border-slate-700/40">
                 <i data-lucide="maximize-2" class="h-3.5 w-3.5"></i>
               </button>
             </div>
 
-            <div class="flex items-center gap-2">
-              <div id="card-price" class="text-xs sm:text-sm font-extrabold text-white whitespace-nowrap">85 000 сум</div>
-              <button id="btn-add-cart" class="flex items-center justify-center gap-1 rounded-xl bg-orange-500 hover:bg-orange-400 px-3 py-1.5 text-xs font-bold text-white transition shadow-md shadow-orange-500/25 active:scale-95 whitespace-nowrap">
+            <div class="flex items-center gap-1.5 flex-1 sm:flex-none justify-end">
+              <button id="btn-toggle-fpv" class="flex-1 sm:flex-none flex items-center justify-center gap-1 rounded-xl bg-blue-600 hover:bg-blue-500 px-3 py-1.5 text-xs font-bold text-white transition shadow-md shadow-blue-600/25 active:scale-95 whitespace-nowrap">
+                <i data-lucide="eye" class="h-3.5 w-3.5"></i>
+                <span id="btn-fpv-label">Вид с места</span>
+              </button>
+              <button id="btn-add-cart" class="flex-1 sm:flex-none flex items-center justify-center gap-1 rounded-xl bg-orange-500 hover:bg-orange-400 px-3 py-1.5 text-xs font-bold text-white transition shadow-md shadow-orange-500/25 active:scale-95 whitespace-nowrap">
                 <i data-lucide="plus" class="h-3.5 w-3.5"></i>
                 <span id="btn-cart-label">В корзину</span>
               </button>
@@ -307,6 +312,7 @@
       const colorInCart = new THREE.Color('#10b981');
       const colorHover = new THREE.Color('#fb7185');
       const colorBlockHighlight = new THREE.Color('#f43f5e');
+      const colorDimmed = new THREE.Color('#1e293b');
 
       function mergeBufferGeometries(geometries) {
         let totalVerts = 0;
@@ -598,8 +604,8 @@
 
       // True Humo Arena footprint (190x105 ratio scaled cleanly around the 60x30 ice rink: rx=86, rz=47.5)
       function arenaPlanPoint(theta, rScale) {
-        const rx = 86 * rScale;
-        const rz = 47.5 * rScale;
+        const rx = 92 * rScale;
+        const rz = 53.5 * rScale;
         // Very subtle organic oval tension matching aerial photos
         const swell = 1.0 + 0.03 * Math.sin(theta * 2) - 0.025 * Math.cos(theta);
         return {
@@ -916,7 +922,7 @@
       buildCeilingRig();
 
       function bowlPoint(theta, baseA, baseB, offset) {
-        const cos = Math.cos(theta), sin = Math.sin(theta), n = 2.8;
+        const cos = Math.cos(theta), sin = Math.sin(theta), n = 3.2;
         return new THREE.Vector3((cos < 0 ? -1 : 1) * Math.pow(Math.abs(cos), 2 / n) * (baseA + offset), 0, (sin < 0 ? -1 : 1) * Math.pow(Math.abs(sin), 2 / n) * (baseB + offset));
       }
 
@@ -929,7 +935,7 @@
         function addRing(off, yb, yt, mat, segs = 96) {
           const v = [], uv = [];
           for (let i = 0; i < segs; i++) {
-            const p0 = bowlPoint((i / segs) * Math.PI * 2, 32.5, 17.5, off), p1 = bowlPoint(((i + 1) / segs) * Math.PI * 2, 32.5, 17.5, off);
+            const p0 = bowlPoint((i / segs) * Math.PI * 2, 36.0, 21.0, off), p1 = bowlPoint(((i + 1) / segs) * Math.PI * 2, 36.0, 21.0, off);
             v.push(p0.x, yb, p0.z, p1.x, yb, p1.z, p1.x, yt, p1.z, p0.x, yb, p0.z, p1.x, yt, p1.z, p0.x, yt, p0.z);
             uv.push(i / segs, 0, (i + 1) / segs, 0, (i + 1) / segs, 1, i / segs, 0, (i + 1) / segs, 1, i / segs, 1);
           }
@@ -939,13 +945,13 @@
           const v = [];
           for (let i = 0; i < segs; i++) {
             const t0 = (i / segs) * Math.PI * 2, t1 = ((i + 1) / segs) * Math.PI * 2;
-            const p0i = bowlPoint(t0, 32.5, 17.5, oi), p1i = bowlPoint(t1, 32.5, 17.5, oi), p0o = bowlPoint(t0, 32.5, 17.5, oo), p1o = bowlPoint(t1, 32.5, 17.5, oo);
+            const p0i = bowlPoint(t0, 36.0, 21.0, oi), p1i = bowlPoint(t1, 36.0, 21.0, oi), p0o = bowlPoint(t0, 36.0, 21.0, oo), p1o = bowlPoint(t1, 36.0, 21.0, oo);
             v.push(p0i.x, y, p0i.z, p1i.x, y, p1i.z, p1o.x, y, p1o.z, p0i.x, y, p0i.z, p1o.x, y, p1o.z, p0o.x, y, p0o.z);
           }
           const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); scene.add(new THREE.Mesh(g, mat));
         }
         function addRail(off, y, segs = 96) {
-          const pts = []; for (let i = 0; i <= segs; i++) { const p = bowlPoint((i / segs) * Math.PI * 2, 32.5, 17.5, off); pts.push(new THREE.Vector3(p.x, y, p.z)); }
+          const pts = []; for (let i = 0; i <= segs; i++) { const p = bowlPoint((i / segs) * Math.PI * 2, 36.0, 21.0, off); pts.push(new THREE.Vector3(p.x, y, p.z)); }
           scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), segs, 0.06, 6, true), chromeMat));
         }
 
@@ -959,12 +965,12 @@
         const portalMat = new THREE.MeshBasicMaterial({ color: '#03060c' }), frameMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.75 });
         for (let b = 0; b < 16; b++) {
           const theta = b * ((Math.PI * 2) / 16);
-          const pA1 = bowlPoint(theta, 32.5, 17.5, 1.0); pA1.y = 2.65; const pB1 = bowlPoint(theta, 32.5, 17.5, 9.5); pB1.y = 7.25;
+          const pA1 = bowlPoint(theta, 36.0, 21.0, 1.0); pA1.y = 2.65; const pB1 = bowlPoint(theta, 36.0, 21.0, 9.5); pB1.y = 7.25;
           const d1 = pB1.clone().sub(pA1); dm.position.copy(pA1).addScaledVector(d1, 0.5); dm.scale.set(1, d1.length(), 1); dm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d1.clone().normalize()); dm.updateMatrix(); stairRails.setMatrixAt(ri++, dm.matrix);
-          const pA2 = bowlPoint(theta, 32.5, 17.5, 11.8); pA2.y = 9.4; const pB2 = bowlPoint(theta, 32.5, 17.5, 19.6); pB2.y = 14.3;
+          const pA2 = bowlPoint(theta, 36.0, 21.0, 11.8); pA2.y = 9.4; const pB2 = bowlPoint(theta, 36.0, 21.0, 19.6); pB2.y = 14.3;
           const d2 = pB2.clone().sub(pA2); dm.position.copy(pA2).addScaledVector(d2, 0.5); dm.scale.set(1, d2.length(), 1); dm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d2.clone().normalize()); dm.updateMatrix(); stairRails.setMatrixAt(ri++, dm.matrix);
           if (b % 2 === 1) {
-            const pPos = bowlPoint(theta, 32.5, 17.5, 19.9), grp = new THREE.Group(); grp.position.set(pPos.x, 12.6, pPos.z); grp.lookAt(0, 12.6, 0);
+            const pPos = bowlPoint(theta, 36.0, 21.0, 19.9), grp = new THREE.Group(); grp.position.set(pPos.x, 12.6, pPos.z); grp.lookAt(0, 12.6, 0);
             grp.add(new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, 0.5), portalMat));
             const s = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.4, 0.3), frameMat); s.position.z = -0.15; grp.add(s); scene.add(grp);
           }
@@ -1062,7 +1068,7 @@
           const thetaStart = b * blockSpan + gapAngle * 0.5, thetaEnd = (b + 1) * blockSpan - gapAngle * 0.5, thetaMid = (thetaStart + thetaEnd) * 0.5;
           const tribune = tribuneNames[b], isCenter = (b === 3 || b === 4 || b === 11 || b === 12), isVip = cfg.level === 1 && (b === 3 || b === 4);
           const blockId = `${cfg.prefix + b + 1}`;
-          const midPt = bowlPoint(thetaMid, 32.5, 17.5, cfg.baseOffset + (cfg.rows * 0.5) * cfg.rowStep); midPt.y = cfg.baseY + (cfg.rows * 0.5) * cfg.yStep;
+          const midPt = bowlPoint(thetaMid, 36.0, 21.0, cfg.baseOffset + (cfg.rows * 0.5) * cfg.rowStep); midPt.y = cfg.baseY + (cfg.rows * 0.5) * cfg.yStep;
           const seatIndices = [];
           const blockPrice = isVip ? 280000 : cfg.level === 1 ? (isCenter ? 180000 : 120000) : (isCenter ? 110000 : 65000);
 
@@ -1070,7 +1076,7 @@
             const off = cfg.baseOffset + r * cfg.rowStep, y = cfg.baseY + r * cfg.yStep, count = cfg.seatsPerRow + Math.floor(r * 0.5);
             for (let s = 0; s < count; s++) {
               const theta = thetaStart + (count === 1 ? 0.5 : s / (count - 1)) * (thetaEnd - thetaStart);
-              const pos = bowlPoint(theta, 32.5, 17.5, off); pos.y = y;
+              const pos = bowlPoint(theta, 36.0, 21.0, off); pos.y = y;
               dummy.position.copy(pos); dummy.lookAt(0, pos.y - 1.5, 0); dummy.updateMatrix();
               const occupied = rand() < (isVip ? 0.34 : 0.23), idx = seats.length;
               seats.push({ idx, blockId, tribune, level: cfg.level, row: r + 1, seatNum: s + 1, price: blockPrice, isVip, occupied, position: pos.clone(), theta });
@@ -1099,12 +1105,14 @@
 
       function refreshSeatColors() {
         const hoveredBlock = state.hoveredSeatIdx !== null && state.mode === 'overview' ? seats[state.hoveredSeatIdx].blockId : null;
+        const lockedBlock = (state.mode === 'sector' || state.mode === 'seat') ? state.activeBlockId : null;
         for (let i = 0; i < seats.length; i++) {
           const seat = seats[i];
           if (i === state.selectedSeatIdx) seatMesh.setColorAt(i, colorSelected);
           else if (state.cart.has(i)) seatMesh.setColorAt(i, colorInCart);
-          else if (i === state.hoveredSeatIdx && !seat.occupied) seatMesh.setColorAt(i, colorHover);
-          else if (hoveredBlock && seat.blockId === hoveredBlock && !seat.occupied) seatMesh.setColorAt(i, colorBlockHighlight);
+          else if (lockedBlock && seat.blockId !== lockedBlock) seatMesh.setColorAt(i, colorDimmed);
+          else if (state.mode === 'overview' && hoveredBlock && seat.blockId === hoveredBlock && !seat.occupied) seatMesh.setColorAt(i, colorBlockHighlight);
+          else if (state.mode === 'sector' && i === state.hoveredSeatIdx && !seat.occupied) seatMesh.setColorAt(i, colorHover);
           else seatMesh.setColorAt(i, baseColors[i]);
         }
         if (seatMesh.instanceColor) seatMesh.instanceColor.needsUpdate = true;
@@ -1176,7 +1184,10 @@
 
       function focusBlock(blockId) {
         const blk = blocks.find((b) => b.id === blockId); if (!blk) return;
-        state.mode = 'sector'; state.activeBlockId = blockId; roofAnim.target = 1;
+        state.mode = 'sector';
+        state.activeBlockId = blockId;
+        state.hoveredSeatIdx = null;
+        roofAnim.target = 1;
         const dir = blk.center.clone().setY(0).normalize();
         const camPos = blk.center.clone().addScaledVector(dir, -17); camPos.y = blk.center.y + 7.5;
         flyTo(camPos, blk.center.clone(), 42, 950, 9);
@@ -1260,14 +1271,28 @@
           return;
         }
 
-        if (roofAnim.progress < 0.6) { tooltip.classList.add('hidden'); return; }
+        // Never highlight or intercept seats while enjoying first-person seat view!
+        if (roofAnim.progress < 0.6 || state.mode === 'seat') {
+          if (state.hoveredSeatIdx !== null) { state.hoveredSeatIdx = null; refreshSeatColors(); }
+          tooltip.classList.add('hidden');
+          renderer.domElement.style.cursor = 'grab';
+          return;
+        }
         const hits = raycaster.intersectObject(seatMesh);
         if (hits.length > 0 && hits[0].instanceId !== undefined) {
           const id = hits[0].instanceId;
-          if (state.hoveredSeatIdx !== id) { state.hoveredSeatIdx = id; refreshSeatColors(); }
           const s = seats[id];
+          // Inside a selected block, ignore seats belonging to other blocks!
+          if (state.mode === 'sector' && state.activeBlockId && s.blockId !== state.activeBlockId) {
+            if (state.hoveredSeatIdx !== null) { state.hoveredSeatIdx = null; refreshSeatColors(); }
+            tooltip.classList.add('hidden'); renderer.domElement.style.cursor = 'grab';
+            return;
+          }
+          if (state.hoveredSeatIdx !== id) { state.hoveredSeatIdx = id; refreshSeatColors(); }
           ttTitle.textContent = state.mode === 'overview' ? `Блок ${s.blockId} • Трибуна ${s.tribune}` : `Блок ${s.blockId}, ряд ${s.row}, место ${s.seatNum}`;
-          ttSub.textContent = s.occupied ? 'Место занято' : `${s.isVip ? 'VIP • ' : ''}${formatUZS(s.price)} • Кликни`;
+          ttSub.textContent = state.mode === 'overview'
+            ? `Нажми, чтобы выбрать весь блок`
+            : (s.occupied ? 'Место занято' : `${s.isVip ? 'VIP • ' : ''}${formatUZS(s.price)} • Кликни`);
           tooltip.style.left = `${e.clientX}px`; tooltip.style.top = `${e.clientY - 14}px`;
           tooltip.classList.remove('hidden'); renderer.domElement.style.cursor = 'pointer';
         } else {
@@ -1294,12 +1319,19 @@
           return;
         }
 
-        if (roofAnim.progress < 0.6) return;
+        // Completely disable seat clicking while in first-person seat view so you can look around freely!
+        if (roofAnim.progress < 0.6 || state.mode === 'seat') return;
         const hits = raycaster.intersectObject(seatMesh);
         if (hits.length > 0 && hits[0].instanceId !== undefined) {
           const id = hits[0].instanceId;
-          if (state.mode === 'overview') focusBlock(seats[id].blockId);
-          else selectSeat(id, false);
+          const s = seats[id];
+          if (state.mode === 'overview') {
+            state.selectedSeatIdx = null;
+            focusBlock(s.blockId);
+            showToast(`Выбран блок ${s.blockId} — теперь выбери место`);
+          } else if (state.mode === 'sector' && s.blockId === state.activeBlockId) {
+            selectSeat(id, false);
+          }
         }
       });
 
@@ -1335,7 +1367,7 @@
           if (!cartModal.classList.contains('hidden')) closeCart();
           else if (state.mode === 'seat' && state.activeBlockId) focusBlock(state.activeBlockId);
           else if (state.mode !== 'exterior') goOverview();
-        } else if (state.selectedSeatIdx !== null) {
+        } else if (state.selectedSeatIdx !== null && state.mode !== 'seat') {
           if (e.key === 'ArrowLeft') stepSeat(0, -1);
           if (e.key === 'ArrowRight') stepSeat(0, 1);
           if (e.key === 'ArrowUp') stepSeat(1, 0);
@@ -1410,6 +1442,8 @@
             addBtn.disabled = false; addBtn.className = 'flex items-center justify-center gap-1 rounded-xl bg-orange-500 hover:bg-orange-400 px-3 py-1.5 text-xs font-bold text-white transition shadow-md shadow-orange-500/25 active:scale-95 whitespace-nowrap'; cartLabel.textContent = 'В корзину';
           }
           document.getElementById('btn-fpv-label').textContent = state.mode === 'seat' ? 'К блоку' : 'Вид с места';
+          const arrowsGrp = document.getElementById('seat-arrows-group');
+          if (arrowsGrp) arrowsGrp.classList.toggle('hidden', state.mode === 'seat');
         } else {
           exteriorPanel.classList.add('hidden'); eventPanel.classList.remove('hidden');
           overviewRight.classList.remove('hidden'); overviewRight.classList.add('flex');
