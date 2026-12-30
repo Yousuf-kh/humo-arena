@@ -6,30 +6,22 @@ const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' сум';
 const TR={A:.5,D:2.5,C:4.5,B:6.5};
 // st: out снаружи, home арена, trib трибуна, block блок, seat вид с места, vip ложа, chairs кресла ложи, chair вид с кресла
 const S={st:'out',tr:null,b:null,seat:null,l:0,ch:null,tab:0,evening:true},cart=new Map();
-let mode='orbit',fly=null,open=0,openTo=0,hover=null,yaw=0,pitch=0,lim=null,labels=[],vt=0,vp=0,prevSt='out',vel=V(0,0,0),lastP=V(0,0,0),exp=1;
+let mode='orbit',fly=null,open=0,openTo=0,hover=null,yaw=0,pitch=0,lim=null,labels=[],vt=0,vp=0,prevSt='out',exp=1;
 
 // ---- камера
 const asp=()=>innerWidth/innerHeight,port=()=>innerWidth<=700;
 function fit(t,dir,w,h,f=45){const v=Math.tan(f*Math.PI/360),d=Math.max(w/2/(v*asp()),h/2/v);return{p:t.clone().addScaledVector(dir.clone().normalize(),d),t,f}}
-// Перелёт: сначала строится весь маршрут, он сглаживается, и только потом камера по нему едет
-const S5=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(t*6-15)+10)},wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),NK=140;
-const inBowl=p=>Math.hypot(p.x,p.z)<64&&p.y<27,polar=(a,r,y)=>V(Math.cos(a)*r,y,Math.sin(a)*r);
-function orbitTo(a,b,out){const ra=Math.hypot(a.x,a.z),rb=Math.hypot(b.x,b.z);let A=Math.atan2(a.z,a.x),B=Math.atan2(b.z,b.x);if(ra<5)A=B;if(rb<5)B=A;const d=wrap(B-A);for(let i=1;i<=40;i++){const t=i/40;out.push(polar(A+d*t,ra+(rb-ra)*t,a.y+(b.y-a.y)*t))}}
-function route(p0,p1,from,to){const pts=[p0.clone()],lodge=x=>x==='vip',over=l=>LODGES[l].w(0,3.4,15);if(vel.length()>.004)pts.push(p0.clone().addScaledVector(vel,260));
- const direct=from===to&&(!['seat','chair'].includes(to)||p0.distanceTo(p1)<5)||['block-seat','seat-block','chairs-chair','chair-chairs','trib-block','block-trib','vip-chairs'].includes(from+'-'+to);
- if(direct){const a=pts[pts.length-1],up=from==='vip'&&to==='vip'?0:Math.min(3,a.distanceTo(p1)*.07);for(let i=1;i<=40;i++){const t=i/40,p=a.clone().lerp(p1,t);p.y+=Math.sin(t*Math.PI)*up;pts.push(p)}return{pts,direct}}
- const stops=[];if(lodge(from))stops.push(over(prevL));const a=stops[stops.length-1]||pts[pts.length-1],end=lodge(to)?over(S.l):p1;
- if(inBowl(a)!==inBowl(end)){const o=inBowl(a)?end:a,i=inBowl(a)?a:end,ao=Math.atan2(o.z,o.x),ai=Math.atan2(i.z,i.x);stops.push(polar(ao+wrap(ai-ao)*.6,Math.min(40,Math.hypot(o.x,o.z)*.6+Math.hypot(i.x,i.z)*.25),Math.max(46,Math.min(74,o.y))))}
- else if(!lodge(from)&&!lodge(to)&&inBowl(a)){const m=a.clone().add(end).multiplyScalar(.5);m.x*=.5;m.z*=.42;m.y=Math.max(a.y,end.y)+4;stops.push(m)}
- if(lodge(to))stops.push(end);stops.push(p1);for(const s of stops)orbitTo(pts[pts.length-1],s,pts);return{pts,direct}}
-function relax(a,n){for(let k=0;k<n;k++){let pv=a[0];for(let i=1;i<a.length-1;i++){const c=a[i];if(c.isVector3){const o=c.clone();c.multiplyScalar(2).add(pv).add(a[i+1]).multiplyScalar(.25);pv=o}else{a[i]=(pv+2*c+a[i+1])/4;pv=c}}}}
-function even(pts,n){const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+pts[i].distanceTo(pts[i-1]));const T_=L[L.length-1]||1e-6,o=[];let k=1;for(let i=0;i<=n;i++){const d=T_*i/n;while(k<L.length-1&&L[k]<d)k++;o.push(pts[k-1].clone().lerp(pts[k],Math.max(0,Math.min(1,(d-L[k-1])/(L[k]-L[k-1]||1)))))}return[o,T_]}
-function go(c,m,l,ms){const p0=cam.position.clone(),{pts,direct}=route(p0,c.p,prevSt,S.st);let[P_]=even(pts,NK);relax(P_,260);let len;[P_,len]=even(P_,NK);
- const f=look.clone().sub(p0).normalize(),g=c.t.clone().sub(c.p).normalize(),y0=Math.atan2(f.x,f.z),q0=Math.asin(f.y),y1=Math.atan2(g.x,g.z),q1=Math.asin(g.y),Y=[],X=[],G=V(0,5,0),yg=[],xg=[];let last=y0;
- for(const p of P_){const d=G.clone().sub(p).normalize(),a=last+wrap(Math.atan2(d.x,d.z)-last);last=a;yg.push(a);xg.push(Math.asin(d.y))}
- const plain=direct||P_.some(p=>Math.hypot(p.x,p.z)<15&&p.y<45)||[p0,c.p].every(inBowl)||Math.abs(yg[NK]+wrap(y1-yg[NK])-y0)>Math.abs(wrap(y1-y0))+.4,yE=plain?y0+wrap(y1-y0):yg[NK]+wrap(y1-yg[NK]);for(let i=0;i<=NK;i++){const t=i/NK;if(plain){const w=t;Y.push(y0+(yE-y0)*w);X.push(q0+(q1-q0)*w)}else{const b=S5((t-.45)/.55),a=(1-S5(t/.5))*(1-b),w=1-a-b;Y.push(y0*a+yg[i]*w+yE*b);X.push(q0*a+xg[i]*w+q1*b)}}relax(Y,120);relax(X,120);
- let turn_=0;for(let i=1;i<=NK;i++)turn_=Math.max(turn_,Math.abs(Y[i]-Y[i-1])*(Math.sin(i/NK*Math.PI)**1.3));const T_=still?1:ms||Math.max(1300,Math.min(5200,Math.max(Math.min(4300,1050+len*8.5),turn_*NK*1.88/2.5*1000))),tan=P_[1].clone().sub(P_[0]).normalize();
- fly={P:P_,Y,X,t:c.t.clone(),end:c.p.clone(),f0:cam.fov,f:c.f,s:performance.now(),ms:T_,v:Math.max(0,Math.min(1.9,vel.dot(tan)*T_/Math.max(len,1))),early:direct};mode=m;lim=l;vt=vp=0;return T_}
+// Переход. Цель примерно по курсу: камера летит к ней по прямой. Надо развернуться: вместо кругов
+// старый кадр наплывает и растворяется в новом. Любой переход занимает около секунды
+const S5=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(t*6-15)+10)},IO=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,OUT=t=>1-(1-t)**4,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const DEEP={out:0,home:1,trib:2,block:3,chairs:3,vip:3,seat:4,chair:4};
+function go(c,m,l,ms){const f=look.clone().sub(cam.position).normalize(),g=c.t.clone().sub(c.p).normalize(),y0=Math.atan2(f.x,f.z),dy=wrap(Math.atan2(g.x,g.z)-y0),q1=Math.asin(g.y),from=prevSt,to=S.st,len=cam.position.distanceTo(c.p),ins=x=>['seat','vip','chairs','chair'].includes(x);
+ const fast=!first&&!ms&&(Math.abs(dy)>.9||ins(from)!==ins(to)||(ins(to)&&len>9)||(from==='out'&&to!=='home')||(to==='out'&&from!=='home'));let p0=cam.position.clone(),q0=Math.asin(f.y),ya=y0,f0=cam.fov;
+ if(fast){const deeper=DEEP[to]>=DEEP[from];FX.freeze(still?1:620,still?0:deeper?.16:0);open=openTo;ceil.visible=inside();cube.position.y=to==='block'||to==='trib'?46:17.5;exp=expTo();
+  const far=c.p.distanceTo(c.t),eye_=to==='seat'||to==='chair'||to==='vip';p0=c.p.clone();if(eye_)p0.addScaledVector(g,to==='vip'?-.7:-1).add(V(0,to==='vip'?.12:.75,0));else p0.addScaledVector(g,deeper?-far*.16:far*.12);ya=y0+dy;q0=eye_&&to!=='vip'?q1-.05:q1;f0=c.f*(eye_?1.06:1);dyIn=0}else{dyIn=dy;FX.freeze(260)}
+ const T_=still?1:ms||(fast?1050:first?1500:Math.max(800,Math.min(1450,720+len*4.6)));first=false;
+ fly={p0,p1:c.p.clone(),t:c.t.clone(),y0:ya,dy:dyIn,q0,q1,f0,f:c.f,up:fast?0:Math.min(6,len*.05),s:performance.now(),ms:T_,k:fast?OUT:IO};mode=m;lim=l;vt=vp=0}
+let dyIn=0,first=true;
 function pose(){const n=port();switch(S.st){
  case'out':return fit(V(n?2:-22,n?14:12,20),V(.1,.24,1),n?150:226,96,36);
  case'home':return fit(V(n?0:-10,4,n?6:2),V(0,1,.8),n?134:180,n?100:108,40);
@@ -59,8 +51,7 @@ function paint(){const st=S.st,blk=st==='block'||st==='seat'?S.b:null,hb=hover&&
  for(const L of LODGES){L.ch.forEach((c,i)=>L.cm.setColorAt(i,S.ch===c?C.sel:cart.has(mk2(c).key)?C.cart:st==='vip'?C.off:c.taken?C.occ:hover&&hover.c===c?C.hov:C.vip));L.cm.instanceColor.needsUpdate=true}}
 
 // ---- переходы
-let prevL=0;
-function set(st,o={}){FX.freeze(420);prevSt=S.st;prevL=S.l;Object.assign(S,{st},o);hover=null;tipEl.classList.add('hidden');if(!isVip())S.ch=null;openTo=st==='out'?0:1;go(pose(),['seat','vip','chair'].includes(st)?'look':'orbit',LIM[st]);paint();ui()}
+function set(st,o={}){prevSt=S.st;Object.assign(S,{st},o);hover=null;tipEl.classList.add('hidden');if(!isVip())S.ch=null;openTo=st==='out'?0:1;go(pose(),['seat','vip','chair'].includes(st)?'look':'orbit',LIM[st]);paint();ui()}
 const goExterior=()=>set('out',{tr:null,b:null,seat:null,ch:null});
 const goOverview=()=>set('home',{tr:null,b:null,seat:null,ch:null});
 const focusTribune=t=>{set('trib',{tr:t,b:null,seat:null});toast(`Выделена вся Трибуна ${t} — выбери блок`)};
@@ -105,7 +96,7 @@ function snap(p,w=640,h=300){const c=document.createElement('canvas');c.width=w;
  L.forEach((o,i)=>o.visible=v[i]);cube.position.y=cy;cube.visible=cs;scene.fog.density=fg;FX.shot(scene,cam,exp);return c}
 
 // ---- день и ночь: новое время суток проступает сквозь старый кадр
-function applyDayNight(ev){FX.freeze(still?1:1500);S.evening=ev;setDay(!ev);exp=expTo();$('daynight-label').textContent=ev?'Ночь':'День'}
+function applyDayNight(ev){FX.freeze(still?1:900);S.evening=ev;setDay(!ev);exp=expTo();$('daynight-label').textContent=ev?'Ночь':'День'}
 const expTo=()=>ceil.visible?.95:S.evening?LIT.night.exp:LIT.day.exp;
 
 // ---- кнопки
@@ -123,7 +114,7 @@ onkeydown=e=>{const op=['cart-modal','ticket-modal'].find(m=>!$(m).classList.con
  if(op||!sel())return;if(e.key.toLowerCase()==='v'||e.key.toLowerCase()==='м')return toView();if(S.st==='seat'||S.st==='chair')return;const k={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[1,0],ArrowDown:[-1,0]}[e.key];if(k){e.preventDefault();step(...k)}};
 
 // ---- подписи поверх 3D
-function marks(){const h=$('markers-layer');h.replaceChildren();labels=[];const add=(t,cls,dot,v,f,hv)=>{const b=document.createElement('button');b.className='marker-label rounded-full px-3 py-1.5 text-[11px] font-bold border '+cls;b.style.cssText='left:0;top:0;opacity:0;transition:opacity .45s';if(dot){const i=document.createElement('span');i.className='inline-block h-2 w-2 rounded-full mr-1.5 '+dot;b.append(i)}b.append(t);b.onclick=f;b.onpointerenter=e=>{if(e.pointerType==='mouse'&&hv){hover=hv;paint();tip(e)}};b.onpointerleave=()=>{if(hover&&hover===hv){hover=null;paint();tip()}};h.append(b);labels.push([b,v])},gl='glass text-white border-white/25 hover:bg-blue-600/90';
+function marks(){const h=$('markers-layer');h.replaceChildren();labels=[];const add=(t,cls,dot,v,f,hv)=>{const b=document.createElement('button');b.className='marker-label rounded-full px-3 py-1.5 text-[11px] font-bold border '+cls;b.style.cssText='left:0;top:0;opacity:0;transition:opacity .25s';if(dot){const i=document.createElement('span');i.className='inline-block h-2 w-2 rounded-full mr-1.5 '+dot;b.append(i)}b.append(t);b.onclick=f;b.onpointerenter=e=>{if(e.pointerType==='mouse'&&hv){hover=hv;paint();tip(e)}};b.onpointerleave=()=>{if(hover&&hover===hv){hover=null;paint();tip()}};h.append(b);labels.push([b,v])},gl='glass text-white border-white/25 hover:bg-blue-600/90';
  if(S.st==='home'){for(const t in TR){const p=P(TR[t],24);add('Трибуна '+t,gl,'bg-blue-400',V(p.x,20,p.z),()=>focusTribune(t))}}
  if(S.st==='trib'){for(const B of BLOCKS)if(B.tr===S.tr)add(B.name,gl,'',B.c.clone().setY(B.c.y+.8),()=>focusBlock(B,1),{b:B});const i=LODGES.findIndex(l=>l.tr===S.tr);if(i>=0)add('VIP-ложа','bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-300','',LODGES[i].w(9.5,1.5,0),()=>goVip(i))}}
 const pv=V(0,0,0);function place(){for(const[b,v]of labels){pv.copy(v).project(cam);const x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight,w=b.offsetWidth/2+6,ok=!fly&&open>.7&&pv.z<1&&x>-20&&x<innerWidth+20&&y>56&&y<innerHeight-70;b.style.opacity=ok?1:0;b.style.pointerEvents=ok?'auto':'none';b.style.transform=`translate(${Math.max(w,Math.min(innerWidth-w,x))}px,${y}px) translate(-50%,-50%)`}}
@@ -161,22 +152,19 @@ function aim(){look.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(y
 function size(){rend.setPixelRatio(dpr);rend.setSize(innerWidth,innerHeight,false);FX.size(cv.width,cv.height);cam.aspect=asp();cam.updateProjectionMatrix()}
 let lastW=innerWidth;onresize=()=>{size();if(!fly&&(mode==='orbit'||lastW!==innerWidth)){prevSt=S.st;go(pose(),mode,lim,400)}lastW=innerWidth};
 let pt=0,slow=0,fr=0;const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-dt/k));
-function showIn(on){if(ceil.visible===on)return;FX.freeze(on?750:600);ceil.visible=on}
 function frame(now){const raw=now-pt,dt=Math.min(60,raw);pt=now;FX.tick(dt);
  if(++fr>60&&!window.NOADAPT&&!document.hidden&&!fly){slow=slow*.95+Math.min(raw,200)*.05;if(slow>30){if(dpr>1)dpr=Math.max(1,dpr-.35);else if(FX.level)FX.level--;else slow=0;if(slow){slow=16;fr=0;size()}}}
- if(fly){const F=fly,k=Math.min(1,Math.max(0,(now-F.s)/F.ms)),k3=k*k*k,e=Math.max(0,Math.min(1,F.v*(k-6*k3+8*k3*k-3*k3*k*k)+S5(k))),x=e*NK,i=Math.min(NK-1,x|0),r=x-i;
-  cam.position.lerpVectors(F.P[i],F.P[i+1],r);yaw=F.Y[i]+(F.Y[i+1]-F.Y[i])*r;pitch=F.X[i]+(F.X[i+1]-F.X[i])*r;cam.fov=F.f0+(F.f-F.f0)*S5(k);cam.updateProjectionMatrix();aim();
-  if(!inside()){if(k>.03)showIn(false)}else if(F.early?k>.12:(k>.5&&cam.position.y<25&&Math.hypot(cam.position.x,cam.position.z)<60)||k>.94)showIn(true);
-  if(k===1){cam.position.copy(F.end);look.copy(F.t);cam.lookAt(look);fly=null;off.copy(cam.position).sub(look);base=new T.Spherical().setFromVector3(off);const d=look.clone().sub(cam.position).normalize();yaw=Math.atan2(d.x,d.z);pitch=Math.asin(d.y)}}
+ if(fly){const F=fly,k=Math.min(1,Math.max(0,(now-F.s)/F.ms)),e=F.k(k);
+  cam.position.lerpVectors(F.p0,F.p1,e);cam.position.y+=Math.sin(e*Math.PI)*F.up;yaw=F.y0+F.dy*e;pitch=F.q0+(F.q1-F.q0)*e;cam.fov=F.f0+(F.f-F.f0)*e;cam.updateProjectionMatrix();aim();
+  if(k===1){cam.position.copy(F.p1);look.copy(F.t);cam.lookAt(look);fly=null;off.copy(cam.position).sub(look);base=new T.Spherical().setFromVector3(off);const d=look.clone().sub(cam.position).normalize();yaw=Math.atan2(d.x,d.z);pitch=Math.asin(d.y)}}
  else if(!pts.size&&!still&&(Math.abs(vt)>8e-5||Math.abs(vp)>8e-5)){spin();const f=.93**(dt/16.7);vt*=f;vp*=f}
- if(dt>0)vel.lerp(q1.copy(cam.position).sub(lastP).divideScalar(dt),.5);lastP.copy(cam.position);if(!fly)vel.set(0,0,0);
- open+=Math.sign(openTo-open)*Math.min(Math.abs(openTo-open),still?1:dt/2400);
+ open+=Math.sign(openTo-open)*Math.min(Math.abs(openTo-open),still?1:dt/1300);
  petals.forEach((g,i)=>{const k=Math.max(0,Math.min(1,open*1.32-i*.045)),up=S5(k*1.35),e=S5((k-.12)/.88),a=g.userData.a;g.position.set(Math.cos(a)*e*46,up*6+e*5,Math.sin(a)*e*36)});petalM.forEach((m,i)=>{const k=Math.max(0,Math.min(1,open*1.32-i*.045));m.opacity=1-S5((k-.42)/.58);m.depthWrite=m.opacity>.6});
- lid.visible=open<.995&&!ceil.visible;city.visible=!ceil.visible;cube.position.y=damp(cube.position.y,S.st==='block'||S.st==='trib'?46:17.5,320,dt);cube.visible=cube.position.y<36;
+ lid.visible=open<.995&&!ceil.visible;city.visible=!ceil.visible;cube.position.y=damp(cube.position.y,S.st==='block'||S.st==='trib'?46:17.5,220,dt);cube.visible=cube.position.y<36;
  const sec=still?3:now/1000;if(!still)ledT.offset.x=-(now*.00002)%1;animate(sec);clock(sec);hall.visible=open>.02||ceil.visible;{const nr=ceil.visible?.1:S.st==='out'||S.st==='home'?3:Math.max(.3,Math.min(3,cam.position.y*.06)),fa=ceil.visible?500:3200;if(Math.abs(cam.near-nr)>.02||cam.far!==fa){cam.near=nr;cam.far=fa;cam.updateProjectionMatrix()}}exp=damp(exp,expTo(),350,dt);scene.fog.density=ceil.visible?0:(S.evening?LIT.night.den:LIT.day.den)/Math.max(170,cam.position.distanceTo(V(0,5,0)));FX.draw(scene,cam,exp);place()}
 // ---- всё готовится до показа, чтобы первый перелёт не дёргался
 function warm(){for(const[c,p]of[[true,V(20,14,20)],[false,V(60,70,190)]]){ceil.visible=c;hall.visible=true;city.visible=lid.visible=!c;hi.count=1;cam.position.copy(p);cam.lookAt(0,5,0);cam.updateMatrixWorld();FX.shot(scene,cam,1)}hi.count=0}
-function start(){size();captureAll(rend);setDay(!S.evening);warm();const p=pose();cam.position.copy(p.p).add(V(46,34,42));look.copy(p.t);cam.lookAt(look);cam.fov=p.f;lastP.copy(cam.position);ceil.visible=false;exp=expTo();set('out');rend.setAnimationLoop(frame);$('load').style.opacity=0;$('load').style.pointerEvents='none';setTimeout(()=>$('load').remove(),850)}
+function start(){size();captureAll(rend);setDay(!S.evening);warm();const p=pose();cam.position.copy(p.p).add(V(46,34,42));look.copy(p.t);cam.lookAt(look);cam.fov=p.f;ceil.visible=false;exp=expTo();set('out');rend.setAnimationLoop(frame);$('load').style.opacity=0;$('load').style.pointerEvents='none';setTimeout(()=>$('load').remove(),850)}
 window.lucide?.createIcons();
 // ---- загрузка модели с честным прогрессом
 (async()=>{try{const r=await fetch('model.js'),rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;$('lt').textContent=`Загружаем арену: ${(n/1048576).toFixed(1)} из ${(Math.max(SIZE,n)/1048576).toFixed(1)} МБ`}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Humo Arena 3D</title>
-  <meta name="claude:search" content="Концепт 3D-сайта ледовой арены Humo Arena в Ташкенте. Нажатие на арену раскрывает крышу, дальше человек выбирает трибуну, блок и кресло, смотрит вид с места, заходит в VIP-ложу и собирает билеты в корзину. Тёмный стеклянный интерфейс, переключатель дня и ночи, металл с настоящими отражениями неба и города. Билеты не продаются.">
+  <meta name="claude:search" content="Концепт 3D-сайта ледовой арены Humo Arena в Ташкенте. Нажатие на арену раскрывает крышу, дальше человек выбирает трибуну, блок и кресло, смотрит вид с места, заходит в VIP-ложу и собирает билеты в корзину. Тёмный стеклянный интерфейс, переключатель дня и ночи, матовая металлическая кровля. Билеты не продаются.">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sofia+Sans+Extra+Condensed:wght@800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="ui.css" />
   <style>
@@ -49,9 +49,9 @@
     #ticket-view canvas { display: block; width: 100%; height: auto; }
     #ticket-qr svg { width: 100%; height: 100%; display: block; }
     button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-    #exterior-panel, #event-panel, #vip-panel, #seat-nav-panel, #overview-right, #ticket-card { animation: panelIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    #exterior-panel, #event-panel, #vip-panel, #seat-nav-panel, #overview-right, #ticket-card { animation: panelIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
     @keyframes panelIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-    #cart-modal > div, #ticket-modal > div { animation: panelIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    #cart-modal > div, #ticket-modal > div { animation: panelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
     @media (max-width: 639px) { #toast-container { top: 7.25rem; width: max-content; max-width: 88vw; } #seat-nav-panel .h-8 { height: 2.5rem; width: 2.5rem; } .mode-btn, #quick-sectors button { min-height: 2.25rem; } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     .ui-layer {
